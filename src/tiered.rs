@@ -1561,6 +1561,14 @@ impl Provenance {
         }
     }
 
+    #[must_use]
+    pub fn cli() -> Self {
+        Self {
+            tier: ConfigTierKind::Custom,
+            source: ConfigSource::Cli,
+        }
+    }
+
     /// The zero-opinion floor tier — tier [`ConfigTierKind::Bare`], source
     /// [`ConfigSource::Defaults`]. The tier-axis peer of [`Self::discovered`]
     /// / [`Self::prescribed_default`] on the computed-defaults row: every
@@ -2654,6 +2662,7 @@ impl std::fmt::Display for Provenance {
             ConfigSource::Defaults => Ok(()),
             ConfigSource::Env(prefix) => write!(f, " (env: {prefix})"),
             ConfigSource::File(path) => write!(f, " (file: {})", path.display()),
+            ConfigSource::Cli => f.write_str(" (cli)"),
         }
     }
 }
@@ -115182,6 +115191,7 @@ mod progressive_tests {
                     crate::ConfigSourceKind::Defaults => Provenance::bare(),
                     crate::ConfigSourceKind::Env => Provenance::env("PFX_"),
                     crate::ConfigSourceKind::File => Provenance::file("/etc/x.yaml"),
+                    crate::ConfigSourceKind::Cli => Provenance::cli(),
                 };
                 (vec![k.as_str().to_owned()], p)
             })
@@ -115484,6 +115494,7 @@ mod progressive_tests {
                     crate::ConfigSourceKind::Defaults => Provenance::bare(),
                     crate::ConfigSourceKind::Env => Provenance::env("PFX_"),
                     crate::ConfigSourceKind::File => Provenance::file("/etc/x.yaml"),
+                    crate::ConfigSourceKind::Cli => Provenance::cli(),
                 };
                 (vec![k.as_str().to_owned()], p)
             })
@@ -117791,6 +117802,7 @@ mod progressive_tests {
                     }
                     crate::ConfigSourceKind::Env => Provenance::env("PFX_"),
                     crate::ConfigSourceKind::File => Provenance::file("/etc/x.yaml"),
+                    crate::ConfigSourceKind::Cli => Provenance::cli(),
                 };
                 (vec![k.as_str().to_owned()], prov)
             })
@@ -118505,6 +118517,7 @@ mod progressive_tests {
                     crate::ConfigSourceKind::Defaults => Provenance::bare(),
                     crate::ConfigSourceKind::Env => Provenance::env("PFX_"),
                     crate::ConfigSourceKind::File => Provenance::file("/etc/x.yaml"),
+                    crate::ConfigSourceKind::Cli => Provenance::cli(),
                 };
                 (vec![k.as_str().to_owned()], p)
             })
@@ -118846,6 +118859,7 @@ mod progressive_tests {
                     crate::ConfigSourceKind::Defaults => Provenance::bare(),
                     crate::ConfigSourceKind::Env => Provenance::env("PFX_"),
                     crate::ConfigSourceKind::File => Provenance::file("/etc/x.yaml"),
+                    crate::ConfigSourceKind::Cli => Provenance::cli(),
                 };
                 (vec![k.as_str().to_owned()], p)
             })
@@ -119240,6 +119254,7 @@ mod progressive_tests {
                     crate::ConfigSourceKind::Defaults => Provenance::bare(),
                     crate::ConfigSourceKind::Env => Provenance::env("PFX_"),
                     crate::ConfigSourceKind::File => Provenance::file("/etc/x.yaml"),
+                    crate::ConfigSourceKind::Cli => Provenance::cli(),
                 };
                 (vec![k.as_str().to_owned()], p)
             })
@@ -119634,6 +119649,7 @@ mod progressive_tests {
                     crate::ConfigSourceKind::Defaults => Provenance::bare(),
                     crate::ConfigSourceKind::Env => Provenance::env("PFX_"),
                     crate::ConfigSourceKind::File => Provenance::file("/etc/x.yaml"),
+                    crate::ConfigSourceKind::Cli => Provenance::cli(),
                 };
                 (vec![k.as_str().to_owned()], p)
             })
@@ -120105,6 +120121,7 @@ mod progressive_tests {
                     crate::ConfigSourceKind::Defaults => Provenance::bare(),
                     crate::ConfigSourceKind::Env => Provenance::env("PFX_"),
                     crate::ConfigSourceKind::File => Provenance::file("/etc/x.yaml"),
+                    crate::ConfigSourceKind::Cli => Provenance::cli(),
                 };
                 (vec![k.as_str().to_owned()], p)
             })
@@ -120611,6 +120628,7 @@ mod progressive_tests {
                     crate::ConfigSourceKind::Defaults => Provenance::bare(),
                     crate::ConfigSourceKind::Env => Provenance::env("PFX_"),
                     crate::ConfigSourceKind::File => Provenance::file("/etc/x.yaml"),
+                    crate::ConfigSourceKind::Cli => Provenance::cli(),
                 };
                 (vec![k.as_str().to_owned()], p)
             })

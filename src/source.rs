@@ -30,6 +30,7 @@ pub enum ConfigSource {
     /// A config file on disk. The format is auto-detected from the
     /// extension by [`crate::ProviderChain::with_file`].
     File(PathBuf),
+    Cli,
 }
 
 impl ConfigSource {
@@ -130,7 +131,7 @@ impl ConfigSource {
     /// [`tests::config_source_is_overlay_agrees_with_kind_pointwise`].
     #[must_use]
     pub const fn is_overlay(&self) -> bool {
-        matches!(self, Self::Env(_) | Self::File(_))
+        matches!(self, Self::Env(_) | Self::File(_) | Self::Cli)
     }
 
     /// Data-free discriminant of this [`ConfigSource`]: the kind of
@@ -174,6 +175,7 @@ impl ConfigSource {
             Self::Defaults => ConfigSourceKind::Defaults,
             Self::Env(_) => ConfigSourceKind::Env,
             Self::File(_) => ConfigSourceKind::File,
+            Self::Cli => ConfigSourceKind::Cli,
         }
     }
 
@@ -229,6 +231,7 @@ impl ConfigSource {
             Self::Defaults => 0,
             Self::Env(_) => 1,
             Self::File(_) => 2,
+            Self::Cli => 3,
         }
     }
 
@@ -286,6 +289,7 @@ impl ConfigSource {
             Self::Defaults => "defaults",
             Self::Env(_) => "env",
             Self::File(_) => "file",
+            Self::Cli => "cli",
         }
     }
 
@@ -613,6 +617,7 @@ pub enum ConfigSourceKind {
     Env,
     /// Maps to [`ConfigSource::File`] regardless of path value.
     File,
+    Cli,
 }
 
 impl ConfigSourceKind {
@@ -653,7 +658,7 @@ impl ConfigSourceKind {
     /// test pins that the constant is a set (no double-listed variant).
     /// Together they pin the constant to the variant space the
     /// typescape recognizes.
-    pub const ALL: &'static [Self] = &[Self::Defaults, Self::Env, Self::File];
+    pub const ALL: &'static [Self] = &[Self::Defaults, Self::Env, Self::File, Self::Cli];
 
     /// The single BASELINE [`ConfigSourceKind`] variant —
     /// [`Self::Defaults`] (developer-prescribed baseline via
@@ -736,7 +741,7 @@ impl ConfigSourceKind {
     /// behind the explicit slice literal (rather than a filter through
     /// [`Self::is_overlay`]), and the load-bearing agreement and
     /// partition pins.
-    pub const OVERLAY: &'static [Self] = &[Self::Env, Self::File];
+    pub const OVERLAY: &'static [Self] = &[Self::Env, Self::File, Self::Cli];
 
     /// The single `ONLY_DEFAULTS` [`ConfigSourceKind`] variant —
     /// [`Self::Defaults`] (the developer-prescribed baseline layer) — in
@@ -897,6 +902,7 @@ impl ConfigSourceKind {
             Self::Defaults => "defaults",
             Self::Env => "env",
             Self::File => "file",
+            Self::Cli => "cli",
         }
     }
 
@@ -983,7 +989,7 @@ impl ConfigSourceKind {
     /// drifting through any per-polarity consumer.
     #[must_use]
     pub const fn is_overlay(self) -> bool {
-        matches!(self, Self::Env | Self::File)
+        matches!(self, Self::Env | Self::File | Self::Cli)
     }
 
     /// The [`crate::ClosedAxis`] precedence ordinal of this source-kind
@@ -1022,6 +1028,7 @@ impl ConfigSourceKind {
             Self::Defaults => 0,
             Self::Env => 1,
             Self::File => 2,
+            Self::Cli => 3,
         }
     }
 
@@ -1115,6 +1122,7 @@ impl ConfigSourceKind {
             0 => Some(Self::Defaults),
             1 => Some(Self::Env),
             2 => Some(Self::File),
+            3 => Some(Self::Cli),
             _ => None,
         }
     }
@@ -31688,6 +31696,7 @@ impl fmt::Display for ConfigSource {
             Self::Env(prefix) if prefix.is_empty() => f.write_str("env"),
             Self::Env(prefix) => write!(f, "env({prefix})"),
             Self::File(path) => write!(f, "file({})", path.display()),
+            Self::Cli => f.write_str("cli"),
         }
     }
 }

@@ -4,7 +4,7 @@
 //! layered figment configuration: defaults → env vars → config file,
 //! with auto-detection of YAML vs TOML by file extension.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use figment::{
     Error as FigmentError, Figment, Metadata, Profile,
@@ -1048,6 +1048,23 @@ pub(crate) fn figment_default_empty_none() -> Value {
 /// [`Figment::merge`] and one [`Vec::push`] — so the substrate lift adds
 /// zero per-call overhead the compiler cannot inline away.
 #[must_use]
+pub(crate) fn set_leaves<T: Serialize>(partial: &T) -> Dict {
+    fn prune(v: Value) -> Option<Value> {
+        match v {
+            Value::Empty(..) => None,
+            Value::Dict(tag, d) => {
+                let kept: Dict = d.into_iter().filter_map(|(k, v)| prune(v).map(|v| (k, v))).collect();
+                (!kept.is_empty()).then_some(Value::Dict(tag, kept))
+            }
+            other => Some(other),
+        }
+    }
+    match Value::serialize(partial).ok().and_then(prune) {
+        Some(Value::Dict(_, d)) => d,
+        _ => Dict::new(),
+    }
+}
+
 pub(crate) fn merge_provider_and_record<P: figment::Provider>(
     mut chain: ProviderChain,
     provider: P,
@@ -1849,6 +1866,16 @@ impl ProviderChain {
         merge_env_prefix_layer(self, prefix)
     }
 
+    #[must_use]
+    pub fn with_cli<T: Serialize>(self, partial: &T) -> Self {
+        merge_provider_and_record(self, Serialized::defaults(set_leaves(partial)), ConfigSource::Cli)
+    }
+
+    #[must_use]
+    pub fn with_files(self, paths: &[PathBuf]) -> Self {
+        paths.iter().fold(self, |chain, p| chain.with_file(p))
+    }
+
     /// Merge a config file, auto-detecting format by extension.
     ///
     /// - `.yaml` / `.yml` → YAML provider
@@ -1937,7 +1964,7 @@ impl ProviderChain {
         match source {
             ConfigSource::File(path) => self.with_file(path),
             ConfigSource::Env(prefix) => self.with_env(prefix),
-            ConfigSource::Defaults => self,
+            ConfigSource::Defaults | ConfigSource::Cli => self,
         }
     }
 
@@ -3333,6 +3360,7 @@ mod tests {
         for kind in ConfigSourceKind::ALL.iter().copied() {
             let (source, expected): (ConfigSource, Vec<ConfigSource>) = match kind {
                 ConfigSourceKind::Defaults => (ConfigSource::Defaults, vec![]),
+                ConfigSourceKind::Cli => (ConfigSource::Cli, vec![]),
                 ConfigSourceKind::Env => {
                     let s = ConfigSource::Env("K_".to_owned());
                     (s.clone(), vec![s])

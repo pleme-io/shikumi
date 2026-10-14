@@ -23599,6 +23599,7 @@ mod tests {
                 ConfigSourceKind::File => ConfigSource::File(PathBuf::from("/etc/app.yaml")),
                 ConfigSourceKind::Env => ConfigSource::Env("APP_".to_owned()),
                 ConfigSourceKind::Defaults => ConfigSource::Defaults,
+                ConfigSourceKind::Cli => ConfigSource::Cli,
             };
             let attr = FailingSourceAttribution::new(&src, rule);
             assert_eq!(

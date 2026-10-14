@@ -4344,3 +4344,72 @@ mod tests {
         );
     }
 }
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Args)]
+pub struct ConfigArgs {
+    #[arg(long = "config", value_name = "PATH", global = true)]
+    pub config: Vec<PathBuf>,
+}
+
+impl ConfigArgs {
+    #[must_use]
+    pub fn apply(&self, chain: crate::ProviderChain) -> crate::ProviderChain {
+        chain.with_files(&self.config)
+    }
+}
+
+#[cfg(test)]
+mod layered_cli_tests {
+    use super::ConfigArgs;
+    use crate::{ConfigSource, ProviderChain};
+    use serde::{Deserialize, Serialize};
+    use std::io::Write;
+
+    #[derive(Debug, Default, Serialize, Deserialize, PartialEq)]
+    struct Root {
+        name: String,
+        nested: Nested,
+    }
+
+    #[derive(Debug, Default, Serialize, Deserialize, PartialEq)]
+    struct Nested {
+        width: u32,
+        height: u32,
+    }
+
+    #[derive(Serialize, Default)]
+    struct Flags {
+        name: Option<String>,
+        nested: NestedFlags,
+    }
+
+    #[derive(Serialize, Default)]
+    struct NestedFlags {
+        width: Option<u32>,
+    }
+
+    fn file(body: &str) -> tempfile::NamedTempFile {
+        let mut f = tempfile::Builder::new().suffix(".yaml").tempfile().unwrap();
+        f.write_all(body.as_bytes()).unwrap();
+        f
+    }
+
+    #[test]
+    fn config_files_merge_in_order_then_cli_overrides_only_what_it_sets() {
+        let public = file("name: public\nnested: {width: 1, height: 1}\n");
+        let private = file("name: private\nnested: {height: 9}\n");
+        let args = ConfigArgs { config: vec![public.path().into(), private.path().into()] };
+        let flags = Flags { name: None, nested: NestedFlags { width: Some(5) } };
+        let chain = args.apply(ProviderChain::new().with_defaults(&Root::default())).with_cli(&flags);
+        let (root, sources): (Root, _) = chain.extract_with_sources().unwrap();
+        assert_eq!(root, Root { name: "private".into(), nested: Nested { width: 5, height: 9 } });
+        assert_eq!(sources.last(), Some(&ConfigSource::Cli));
+    }
+
+    #[test]
+    fn an_all_unset_cli_partial_changes_nothing() {
+        let base = Root { name: "kept".into(), nested: Nested { width: 2, height: 3 } };
+        let root: Root = ProviderChain::new().with_defaults(&base).with_cli(&Flags::default()).extract().unwrap();
+        assert_eq!(root, base);
+    }
+}
