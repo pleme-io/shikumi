@@ -173,6 +173,10 @@ where
         })
     }
 
+    pub(crate) fn attach_watcher(&mut self, watcher: ConfigWatcher) {
+        self._watcher = Some(watcher);
+    }
+
     /// Get a read guard to the current config.
     ///
     /// This is lock-free and never blocks. The returned guard can be

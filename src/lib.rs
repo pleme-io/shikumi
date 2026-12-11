@@ -75,6 +75,7 @@ pub mod hotswap;
 pub mod kube_discovery;
 #[cfg(feature = "lisp")]
 pub mod lisp_provider;
+pub mod live;
 pub mod nix_provider;
 mod observatory;
 pub mod overlay;

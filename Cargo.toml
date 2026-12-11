@@ -69,7 +69,7 @@ default = []
 # process is running these exact hot fields" independently of whether a cold
 # field drifted. Without blake3 the module is 7 × E0433. Measured on the
 # restore: enabling `dep:pleme-hotswap` alone fails to compile.
-hotswap = ["dep:pleme-hotswap", "dep:blake3"]
+hotswap = ["dep:blake3"]
 # tatara-lisp config file support. Off by default to keep the default
 # dependency closure minimal — apps that author Lisp configs opt in
 # explicitly. Sourced from crates.io (`tatara-lisp` 0.3.3, the canonical
@@ -223,7 +223,7 @@ blue-lang-syntax = { version = "0.0.32", optional = true }
 # ("Re-add when pleme-hotswap is published to crates.io"). It is a
 # crates.io version dep, not a git dep, so the auto-release pre-check that
 # rejects optional git deps is satisfied.
-pleme-hotswap = { version = "0.1", optional = true }
+pleme-hotswap = "0.1.5"
 blake3 = { version = "1", optional = true }
 # Feature-gated native Akeyless SDK (generated from OpenAPI via forge-gen).
 akeyless-api = { version = "0.1", optional = true }
