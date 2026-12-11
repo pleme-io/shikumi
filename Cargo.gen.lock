@@ -1,8 +1,8 @@
 {
   "schema_version": 2,
-  "cargo_lock_sha256": "9d815f1974ef053c165609956b37eca40f5ef22ea864f24e191e41398e38c6a5",
+  "cargo_lock_sha256": "7c1710fb6b4dae25d0b3d1a8c851aee32be22a16484a104dac6a1e4931f1e281",
   "manifest_sha256": {
-    "Cargo.toml": "1b492a51aeaa343f93963c1d81ef070deb6a8e7b962f852a6d447143cf7aa2d4"
+    "Cargo.toml": "ca68978645119840b92049bdd4518d5df4c5fac8b0951d7f583b3d3febb00747"
   },
   "target_resolves": {
     "base": {
@@ -1258,7 +1258,7 @@
           "std"
         ]
       },
-      "pleme-hotswap-0.1.4-a953772269e31074e3c3244270f2fac2f0c49d19": {
+      "pleme-hotswap-0.1.4-5efe192c060303c956b0e88cbbf611d65bc6fdfe": {
         "runtime_dependencies": [],
         "build_dependencies": [],
         "features": []
@@ -2181,7 +2181,7 @@
           },
           {
             "name": "pleme_hotswap",
-            "package_key": "pleme-hotswap-0.1.4-a953772269e31074e3c3244270f2fac2f0c49d19",
+            "package_key": "pleme-hotswap-0.1.4-5efe192c060303c956b0e88cbbf611d65bc6fdfe",
             "kind": "normal",
             "features": [],
             "uses_default_features": true,
@@ -5178,7 +5178,7 @@
     "pkcs8-0.10.2": {
       "edition": "2021"
     },
-    "pleme-hotswap-0.1.4-a953772269e31074e3c3244270f2fac2f0c49d19": {
+    "pleme-hotswap-0.1.4-5efe192c060303c956b0e88cbbf611d65bc6fdfe": {
       "edition": "2024"
     },
     "pleme-hotswap-derive-0.1.4": {
@@ -5390,7 +5390,7 @@
     }
   },
   "git_nar_sha256": {
-    "pleme-hotswap-0.1.4-a953772269e31074e3c3244270f2fac2f0c49d19": "sha256-VcVi4r9l52qIkM/W9+23FGwd5NeBKHkKwXTDsczztyM="
+    "pleme-hotswap-0.1.4-5efe192c060303c956b0e88cbbf611d65bc6fdfe": "sha256-nE/fhd/FKWeoIWv7W+H4q/gsg0EstMm8jnal3Y5Itjs="
   },
   "flake_metadata": {}
 }

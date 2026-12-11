@@ -2118,7 +2118,7 @@ checksum = "f6b464fbc74e149a392436b17d523f769e057cb6877f6a5c4618bc6f11800548"
 [[package]]
 name = "pleme-hotswap"
 version = "0.1.4"
-source = "git+https://github.com/pleme-io/pleme-hotswap-derive?rev=a953772269e31074e3c3244270f2fac2f0c49d19#a953772269e31074e3c3244270f2fac2f0c49d19"
+source = "git+https://github.com/pleme-io/pleme-hotswap-derive?rev=5efe192c060303c956b0e88cbbf611d65bc6fdfe#5efe192c060303c956b0e88cbbf611d65bc6fdfe"
 
 [[package]]
 name = "pleme-hotswap-derive"

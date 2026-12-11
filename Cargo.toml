@@ -307,4 +307,4 @@ opt-level = 3
 opt-level = 3
 
 [patch.crates-io]
-pleme-hotswap = { git = "https://github.com/pleme-io/pleme-hotswap-derive", rev = "a953772269e31074e3c3244270f2fac2f0c49d19" }
+pleme-hotswap = { git = "https://github.com/pleme-io/pleme-hotswap-derive", rev = "5efe192c060303c956b0e88cbbf611d65bc6fdfe" }
