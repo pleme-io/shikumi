@@ -223,7 +223,7 @@ blue-lang-syntax = { version = "0.0.32", optional = true }
 # ("Re-add when pleme-hotswap is published to crates.io"). It is a
 # crates.io version dep, not a git dep, so the auto-release pre-check that
 # rejects optional git deps is satisfied.
-pleme-hotswap = "0.1.5"
+pleme-hotswap = "0.1"
 blake3 = { version = "1", optional = true }
 # Feature-gated native Akeyless SDK (generated from OpenAPI via forge-gen).
 akeyless-api = { version = "0.1", optional = true }
@@ -305,3 +305,6 @@ rand = "0.8"
 opt-level = 3
 [profile.dev.package.rsa]
 opt-level = 3
+
+[patch.crates-io]
+pleme-hotswap = { git = "https://github.com/pleme-io/pleme-hotswap-derive", rev = "a953772269e31074e3c3244270f2fac2f0c49d19" }

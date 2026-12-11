@@ -260,4 +260,33 @@ mod tests {
             Some("light")
         );
     }
+
+    #[test]
+    fn a_file_edit_becomes_a_generation_with_no_restart() {
+        let dir = tempfile::tempdir().unwrap();
+        let p = dir.path().join("app.yaml");
+        std::fs::write(&p, "port: 80\ntheme: dark\n").unwrap();
+        let b = Builder::new(Schema::new()).reducer(
+            Reducer::new("view", |i: &Input<'_, Config<App>>| {
+                let s: State = Arc::new(i.snapshot.0.theme.clone());
+                Ok((s, vec![]))
+            })
+            .reads(&["theme"]),
+        );
+        let live = LiveStore::<App>::load_and_watch(&p, "SHIKUMI_LIVE_T3_", b).unwrap();
+        std::thread::sleep(std::time::Duration::from_millis(200));
+        std::fs::write(&p, "port: 80\ntheme: light\n").unwrap();
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
+        while live.machine.generation() == 0 && std::time::Instant::now() < deadline {
+            std::thread::sleep(std::time::Duration::from_millis(50));
+        }
+        assert_eq!(live.machine.generation(), 1);
+        assert_eq!(
+            live.current()
+                .state_as::<String>("view")
+                .map(String::as_str),
+            Some("light")
+        );
+        assert_eq!(live.store.get().theme, "light");
+    }
 }

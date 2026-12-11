@@ -2118,8 +2118,7 @@ checksum = "f6b464fbc74e149a392436b17d523f769e057cb6877f6a5c4618bc6f11800548"
 [[package]]
 name = "pleme-hotswap"
 version = "0.1.4"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0beb9afd130db8ff73831f17e8ef00632101b811e218160d5afb6bf599d7e099"
+source = "git+https://github.com/pleme-io/pleme-hotswap-derive?rev=a953772269e31074e3c3244270f2fac2f0c49d19#a953772269e31074e3c3244270f2fac2f0c49d19"
 
 [[package]]
 name = "pleme-hotswap-derive"

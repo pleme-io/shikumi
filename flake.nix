@@ -7,5 +7,6 @@
 
   outputs = { substrate, ... }: substrate.rust.library {
     src = ./.;
+    tests.cargo.runs = [ { args = [ "--lib" "--" "live::" ]; } ];
   };
 }

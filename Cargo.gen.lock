@@ -1,8 +1,8 @@
 {
   "schema_version": 2,
-  "cargo_lock_sha256": "cd11bd84971673768afbc28ca22081a5eccfaf7d9eb79ad01acaa73313b39953",
+  "cargo_lock_sha256": "9d815f1974ef053c165609956b37eca40f5ef22ea864f24e191e41398e38c6a5",
   "manifest_sha256": {
-    "Cargo.toml": "fcc0901abf17b684dac9e7eb14bd3594f93ba4d70df27577414c01bb5df5d37d"
+    "Cargo.toml": "1b492a51aeaa343f93963c1d81ef070deb6a8e7b962f852a6d447143cf7aa2d4"
   },
   "target_resolves": {
     "base": {
@@ -1258,6 +1258,11 @@
           "std"
         ]
       },
+      "pleme-hotswap-0.1.4-a953772269e31074e3c3244270f2fac2f0c49d19": {
+        "runtime_dependencies": [],
+        "build_dependencies": [],
+        "features": []
+      },
       "pleme-hotswap-derive-0.1.4": {
         "runtime_dependencies": [
           {
@@ -2172,6 +2177,16 @@
             "uses_default_features": false,
             "optional": false,
             "target": "cfg(target_os = \"macos\")",
+            "tree": "target"
+          },
+          {
+            "name": "pleme_hotswap",
+            "package_key": "pleme-hotswap-0.1.4-a953772269e31074e3c3244270f2fac2f0c49d19",
+            "kind": "normal",
+            "features": [],
+            "uses_default_features": true,
+            "optional": false,
+            "target": null,
             "tree": "target"
           },
           {
@@ -5163,6 +5178,9 @@
     "pkcs8-0.10.2": {
       "edition": "2021"
     },
+    "pleme-hotswap-0.1.4-a953772269e31074e3c3244270f2fac2f0c49d19": {
+      "edition": "2024"
+    },
     "pleme-hotswap-derive-0.1.4": {
       "edition": "2024",
       "proc_macro": true
@@ -5371,6 +5389,8 @@
       "build_script": "build.rs"
     }
   },
-  "git_nar_sha256": {},
+  "git_nar_sha256": {
+    "pleme-hotswap-0.1.4-a953772269e31074e3c3244270f2fac2f0c49d19": "sha256-VcVi4r9l52qIkM/W9+23FGwd5NeBKHkKwXTDsczztyM="
+  },
   "flake_metadata": {}
 }
