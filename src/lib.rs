@@ -76,6 +76,8 @@ pub mod kube_discovery;
 #[cfg(feature = "lisp")]
 pub mod lisp_provider;
 pub mod live;
+#[cfg(feature = "model-presence")]
+pub mod model_presence;
 pub mod nix_provider;
 mod observatory;
 pub mod overlay;

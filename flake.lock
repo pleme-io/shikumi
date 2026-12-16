@@ -1056,6 +1056,26 @@
         "type": "github"
       }
     },
+    "forge-gen": {
+      "inputs": {
+        "substrate": [
+          "substrate"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797438081,
+        "narHash": "sha256-fqbSu2YrCOuAqsdRgDclM3JGtmwHLm8aHROlfqK0SO4=",
+        "owner": "pleme-io",
+        "repo": "forge-gen",
+        "rev": "2a6b7baf34bdb24afd23642f7678c7a8b5a7656c",
+        "type": "github"
+      },
+      "original": {
+        "owner": "pleme-io",
+        "repo": "forge-gen",
+        "type": "github"
+      }
+    },
     "ghostty": {
       "inputs": {
         "flake-compat": "flake-compat_4",
@@ -2325,6 +2345,11 @@
     },
     "root": {
       "inputs": {
+        "forge-gen": "forge-gen",
+        "nixpkgs": [
+          "substrate",
+          "nixpkgs"
+        ],
         "substrate": "substrate"
       }
     },

@@ -1,0 +1,91 @@
+{
+  "contract": "model-socket",
+  "revision": "1.2",
+  "kind": "gate",
+  "cases": [
+    {
+      "id": "gate-off-takes-whenoff-default-closed",
+      "presence": {"enabled": false, "probes": {"passive": true, "active": false}, "hosts": []},
+      "feature": {"needs": "any"},
+      "expect": "closed"
+    },
+    {
+      "id": "gate-off-takes-whenoff-open",
+      "presence": {"enabled": false, "probes": {"passive": true, "active": false}, "hosts": []},
+      "feature": {"needs": "any", "whenOff": "open"},
+      "expect": "open"
+    },
+    {
+      "id": "gate-needs-none-opens-with-no-host",
+      "presence": {"enabled": true, "probes": {"passive": true, "active": false}, "hosts": []},
+      "feature": {"needs": "none"},
+      "expect": "open"
+    },
+    {
+      "id": "gate-default-trust-is-reachable",
+      "presence": {"enabled": true, "probes": {"passive": true, "active": false}, "hosts": [{"host": "claude", "state": "declared", "models": ["claude-opus-5-5"]}]},
+      "feature": {"needs": ["claude"]},
+      "expect": "closed"
+    },
+    {
+      "id": "gate-trust-declared-opens-on-declared",
+      "presence": {"enabled": true, "probes": {"passive": true, "active": false}, "hosts": [{"host": "claude", "state": "declared", "models": ["claude-opus-5-5"]}]},
+      "feature": {"needs": ["claude"], "trust": "declared"},
+      "expect": "open"
+    },
+    {
+      "id": "gate-grade-name-matches-socket-grades",
+      "presence": {"enabled": true, "probes": {"passive": true, "active": false}, "hosts": [{"host": "socket", "state": "declared", "grades": ["ergo", "frontier"]}]},
+      "feature": {"needs": ["ergo"], "trust": "declared"},
+      "expect": "open"
+    },
+    {
+      "id": "gate-match-all-needs-every-entry",
+      "presence": {"enabled": true, "probes": {"passive": true, "active": false}, "hosts": [{"host": "claude", "state": "declared"}]},
+      "feature": {"needs": ["ergo", "claude"], "trust": "declared"},
+      "expect": "closed"
+    },
+    {
+      "id": "gate-match-any-needs-one-entry",
+      "presence": {"enabled": true, "probes": {"passive": true, "active": false}, "hosts": [{"host": "claude", "state": "declared"}]},
+      "feature": {"needs": ["ergo", "claude"], "match": "any", "trust": "declared"},
+      "expect": "open"
+    },
+    {
+      "id": "gate-over-budget-never-opens",
+      "presence": {"enabled": true, "probes": {"passive": true, "active": false}, "hosts": [{"host": "claude", "state": "over-budget"}]},
+      "feature": {"needs": ["claude"], "trust": "declared"},
+      "expect": "closed"
+    },
+    {
+      "id": "gate-blind-takes-whenblind-default-closed",
+      "presence": {"enabled": true, "probes": {"passive": true, "active": false}, "hosts": [{"host": "claude", "state": "blind", "reason": "key file unreadable"}]},
+      "feature": {"needs": ["claude"], "trust": "declared"},
+      "expect": "closed"
+    },
+    {
+      "id": "gate-blind-takes-whenblind-open",
+      "presence": {"enabled": true, "probes": {"passive": true, "active": false}, "hosts": [{"host": "claude", "state": "blind"}]},
+      "feature": {"needs": ["claude"], "trust": "declared", "whenBlind": "open"},
+      "expect": "open"
+    },
+    {
+      "id": "gate-closewhen-session-closes",
+      "presence": {"enabled": true, "probes": {"passive": true, "active": false}, "hosts": [{"host": "claude-code-session", "state": "declared"}]},
+      "feature": {"needs": "none", "closeWhen": ["claude-code-session"]},
+      "expect": "closed"
+    },
+    {
+      "id": "gate-any-ignores-session-host",
+      "presence": {"enabled": true, "probes": {"passive": true, "active": false}, "hosts": [{"host": "claude-code-session", "state": "declared"}]},
+      "feature": {"needs": "any", "trust": "declared"},
+      "expect": "closed"
+    },
+    {
+      "id": "gate-any-opens-on-reachable-socket",
+      "presence": {"enabled": true, "probes": {"passive": true, "active": true}, "hosts": [{"host": "socket", "state": "reachable", "grades": ["ergo"]}]},
+      "feature": {"needs": "any"},
+      "expect": "open"
+    }
+  ]
+}

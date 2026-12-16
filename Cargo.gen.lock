@@ -1,8 +1,8 @@
 {
   "schema_version": 2,
-  "cargo_lock_sha256": "7c1710fb6b4dae25d0b3d1a8c851aee32be22a16484a104dac6a1e4931f1e281",
+  "cargo_lock_sha256": "19fb57f23383b634f26d7b69556db74170e8eec76c999f2a70747d1656f0fff6",
   "manifest_sha256": {
-    "Cargo.toml": "ca68978645119840b92049bdd4518d5df4c5fac8b0951d7f583b3d3febb00747"
+    "Cargo.toml": "dfe4edae64a0c7aa5982e08c69db39da1ec9d1257a9aeb7efe7310c8ab727fc1"
   },
   "target_resolves": {
     "base": {

@@ -1,0 +1,132 @@
+{
+  "contract": "model-socket",
+  "revision": "1.2",
+  "kind": "presence",
+  "note": "Passive probes only. files maps a path to readable, unreadable or a JSON value (readable with that content); a path not listed does not exist. expect.hosts lists hosts in the order socket, claude, claude-code-session, omitting hosts whose probe config is disabled. No case may print a file's content; a key file's bytes are never read.",
+  "cases": [
+    {
+      "id": "presence-disabled-reports-off",
+      "config": {"enabled": false},
+      "env": {"CLAUDECODE": "1"},
+      "files": {},
+      "expect": {"enabled": false, "probes": {"passive": true, "active": false}, "hosts": []}
+    },
+    {
+      "id": "presence-nothing-present-is-absent",
+      "config": {"socket": {"endpointEnv": "MODEL_SOCKET_URL"}, "claude": {"keyFile": "/run/secrets/anthropic/api-key"}},
+      "env": {},
+      "files": {},
+      "expect": {"enabled": true, "probes": {"passive": true, "active": false}, "hosts": [
+        {"host": "socket", "state": "absent"},
+        {"host": "claude", "state": "absent", "via": "socket"},
+        {"host": "claude-code-session", "state": "absent"}
+      ]}
+    },
+    {
+      "id": "presence-socket-env-declares",
+      "config": {"socket": {"endpointEnv": "MODEL_SOCKET_URL"}, "claude": {"enabled": false}, "claudeCodeSession": {"enabled": false}},
+      "env": {"MODEL_SOCKET_URL": "nats://socket:4222"},
+      "files": {},
+      "expect": {"enabled": true, "probes": {"passive": true, "active": false}, "hosts": [
+        {"host": "socket", "state": "declared", "grades": [], "source": {"kind": "env", "ref": "MODEL_SOCKET_URL"}}
+      ]}
+    },
+    {
+      "id": "presence-socket-routes-list-gives-grades",
+      "config": {"socket": {"routesFile": "/etc/socket/routes.json"}, "claude": {"enabled": false}, "claudeCodeSession": {"enabled": false}},
+      "env": {},
+      "files": {"/etc/socket/routes.json": {"routes": [{"class": "*", "grades": ["ergo", "frontier"]}, {"class": "a.b", "grades": ["frontier", "claude"]}]}},
+      "expect": {"enabled": true, "probes": {"passive": true, "active": false}, "hosts": [
+        {"host": "socket", "state": "declared", "grades": ["claude", "ergo", "frontier"], "source": {"kind": "file", "ref": "/etc/socket/routes.json"}}
+      ]}
+    },
+    {
+      "id": "presence-socket-routes-map-gives-no-grades",
+      "config": {"socket": {"routesFile": "/etc/socket/routes.json"}, "claude": {"enabled": false}, "claudeCodeSession": {"enabled": false}},
+      "env": {},
+      "files": {"/etc/socket/routes.json": {"routes": {"*": {"provider": "bedrock", "model": "m"}}}},
+      "expect": {"enabled": true, "probes": {"passive": true, "active": false}, "hosts": [
+        {"host": "socket", "state": "declared", "grades": [], "source": {"kind": "file", "ref": "/etc/socket/routes.json"}}
+      ]}
+    },
+    {
+      "id": "presence-socket-routes-unreadable-is-blind",
+      "config": {"socket": {"routesFile": "/etc/socket/routes.json"}, "claude": {"enabled": false}, "claudeCodeSession": {"enabled": false}},
+      "env": {},
+      "files": {"/etc/socket/routes.json": "unreadable"},
+      "expect": {"enabled": true, "probes": {"passive": true, "active": false}, "hosts": [
+        {"host": "socket", "state": "blind", "source": {"kind": "file", "ref": "/etc/socket/routes.json"}, "reason": "routes file unreadable"}
+      ]}
+    },
+    {
+      "id": "presence-claude-key-file-declares",
+      "config": {"socket": {"enabled": false}, "claude": {"keyFile": "/run/secrets/anthropic/api-key", "keyRef": "anthropic/api-key", "models": ["claude-opus-5-5"]}, "claudeCodeSession": {"enabled": false}},
+      "env": {},
+      "files": {"/run/secrets/anthropic/api-key": "readable"},
+      "expect": {"enabled": true, "probes": {"passive": true, "active": false}, "hosts": [
+        {"host": "claude", "state": "declared", "via": "socket", "models": ["claude-opus-5-5"], "source": {"kind": "sops", "ref": "anthropic/api-key"}}
+      ]}
+    },
+    {
+      "id": "presence-claude-key-file-without-ref-is-file-source",
+      "config": {"socket": {"enabled": false}, "claude": {"keyFile": "/run/secrets/anthropic/api-key"}, "claudeCodeSession": {"enabled": false}},
+      "env": {},
+      "files": {"/run/secrets/anthropic/api-key": "readable"},
+      "expect": {"enabled": true, "probes": {"passive": true, "active": false}, "hosts": [
+        {"host": "claude", "state": "declared", "via": "socket", "models": ["claude-opus-5-5"], "source": {"kind": "file", "ref": "/run/secrets/anthropic/api-key"}}
+      ]}
+    },
+    {
+      "id": "presence-claude-key-file-unreadable-is-blind",
+      "config": {"socket": {"enabled": false}, "claude": {"keyFile": "/run/secrets/anthropic/api-key"}, "claudeCodeSession": {"enabled": false}},
+      "env": {},
+      "files": {"/run/secrets/anthropic/api-key": "unreadable"},
+      "expect": {"enabled": true, "probes": {"passive": true, "active": false}, "hosts": [
+        {"host": "claude", "state": "blind", "via": "socket", "source": {"kind": "file", "ref": "/run/secrets/anthropic/api-key"}, "reason": "key file unreadable"}
+      ]}
+    },
+    {
+      "id": "presence-claude-env-key-is-not-a-source",
+      "config": {"socket": {"enabled": false}, "claude": {"keyFile": "/run/secrets/anthropic/api-key"}, "claudeCodeSession": {"enabled": false}},
+      "env": {"ANTHROPIC_API_KEY": "planted-canary-not-a-key"},
+      "files": {},
+      "expect": {"enabled": true, "probes": {"passive": true, "active": false}, "hosts": [
+        {"host": "claude", "state": "absent", "via": "socket"}
+      ]}
+    },
+    {
+      "id": "presence-claude-direct-via-is-reported",
+      "config": {"socket": {"enabled": false}, "claude": {"keyFile": "/k", "via": "direct"}, "claudeCodeSession": {"enabled": false}},
+      "env": {},
+      "files": {"/k": "readable"},
+      "expect": {"enabled": true, "probes": {"passive": true, "active": false}, "hosts": [
+        {"host": "claude", "state": "declared", "via": "direct", "models": ["claude-opus-5-5"], "source": {"kind": "file", "ref": "/k"}}
+      ]}
+    },
+    {
+      "id": "presence-session-env-declares",
+      "config": {"socket": {"enabled": false}, "claude": {"enabled": false}},
+      "env": {"CLAUDECODE": "1"},
+      "files": {},
+      "expect": {"enabled": true, "probes": {"passive": true, "active": false}, "hosts": [
+        {"host": "claude-code-session", "state": "declared", "source": {"kind": "env", "ref": "CLAUDECODE"}}
+      ]}
+    },
+    {
+      "id": "presence-session-env-other-value-is-absent",
+      "config": {"socket": {"enabled": false}, "claude": {"enabled": false}},
+      "env": {"CLAUDECODE": "0"},
+      "files": {},
+      "expect": {"enabled": true, "probes": {"passive": true, "active": false}, "hosts": [
+        {"host": "claude-code-session", "state": "absent"}
+      ]}
+    },
+    {
+      "id": "presence-features-pass-through",
+      "config": {"socket": {"enabled": false}, "claude": {"enabled": false}, "claudeCodeSession": {"enabled": false}, "features": {"report.narrative": {"needs": ["ergo", "claude"], "match": "any", "trust": "declared"}}},
+      "env": {},
+      "files": {},
+      "expect": {"enabled": true, "probes": {"passive": true, "active": false}, "hosts": [], "features": {"report.narrative": {"needs": ["ergo", "claude"], "match": "any", "trust": "declared"}}}
+    }
+  ]
+}

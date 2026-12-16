@@ -1,0 +1,357 @@
+$schema: "https://json-schema.org/draft/2020-12/schema"
+$id: "urn:model-socket:contract:1.2"
+title: model-socket
+x-contract:
+  name: model-socket
+  wire: "1"
+  revision: "1.2"
+  dated: "2026-12-16"
+  strict: [Request, ModelPresence, FeatureGate, ProviderRoute]
+  lenient: [Response, LedgerRow]
+$defs:
+  Request:
+    type: object
+    additionalProperties: false
+    required: [socket, call_id, task, messages, budget, egress]
+    properties:
+      socket: {type: string, const: "1"}
+      call_id: {type: string, minLength: 1}
+      task: {$ref: "#/$defs/Task"}
+      cache_key: {$ref: "#/$defs/CacheKey"}
+      messages: {type: array, items: {$ref: "#/$defs/Message"}}
+      tools: {type: array, items: {$ref: "#/$defs/ToolDefinition"}}
+      output: {$ref: "#/$defs/Output"}
+      route: {$ref: "#/$defs/Route"}
+      budget: {$ref: "#/$defs/Budget"}
+      egress: {$ref: "#/$defs/Egress"}
+      data_class: {type: string}
+      trace: {$ref: "#/$defs/Trace"}
+      ext: {$ref: "#/$defs/Ext"}
+  Task:
+    type: object
+    additionalProperties: false
+    required: [class]
+    properties:
+      class: {type: string, minLength: 1}
+      op: {type: string, enum: [generate, judge, classify, embed]}
+      flow: {type: string}
+      flow_version: {type: integer, minimum: 1}
+      contract_b3: {type: string}
+  CacheKey:
+    type: object
+    additionalProperties: false
+    required: [canonical_b3]
+    properties:
+      canonical_b3: {type: string}
+      words: {type: array, items: {type: string}}
+      scope: {type: string, pattern: "^(public|local|tenant:.+)$"}
+  Message:
+    type: object
+    additionalProperties: false
+    required: [role, content]
+    properties:
+      role: {type: string, enum: [system, user, assistant]}
+      content: {type: array, items: {$ref: "#/$defs/ContentBlock"}}
+  ContentBlock:
+    type: object
+    additionalProperties: false
+    required: [type]
+    properties:
+      type: {type: string, enum: [text, tool_use, tool_result]}
+      text: {type: string}
+      id: {type: string}
+      name: {type: string}
+      input: {type: object}
+      tool_use_id: {type: string}
+      is_error: {type: boolean}
+  ToolDefinition:
+    type: object
+    additionalProperties: false
+    required: [name, input_schema]
+    properties:
+      name: {type: string}
+      description: {type: string}
+      input_schema: {type: object}
+  Output:
+    type: object
+    additionalProperties: false
+    required: [format]
+    properties:
+      format: {type: string, enum: [text, json]}
+      schema: {type: object}
+  Route:
+    type: object
+    additionalProperties: false
+    properties:
+      grades: {type: array, items: {type: string, minLength: 1}}
+      ladder: {type: array, items: {type: string}, deprecated: true}
+      pin: {type: [string, "null"]}
+  Budget:
+    type: object
+    additionalProperties: false
+    required: [max_micros]
+    properties:
+      max_micros: {type: integer, minimum: 0}
+      max_output_tokens: {type: integer, minimum: 1}
+      deadline_ms: {type: integer, minimum: 1}
+      bound_output: {type: boolean}
+  Egress:
+    type: string
+    enum: [none, local, remote]
+  Trace:
+    type: object
+    additionalProperties: false
+    properties:
+      traceparent: {type: string}
+      caller: {type: string}
+      app: {type: string}
+  Ext:
+    type: object
+    additionalProperties: false
+    properties:
+      context: {type: array, items: {$ref: "#/$defs/ContextSlot"}}
+      provider: {$ref: "#/$defs/ExtProvider"}
+  ContextSlot:
+    type: object
+    additionalProperties: false
+    required: [provider]
+    properties:
+      provider: {type: string}
+      refs: {type: array, items: {type: string}}
+      text: {type: string}
+  ExtProvider:
+    type: object
+    additionalProperties: false
+    properties:
+      depth: {$ref: "#/$defs/Depth"}
+      fallback: {type: string, enum: [none, provider_default]}
+  Depth:
+    type: string
+    enum: [low, medium, high, max]
+  Response:
+    type: object
+    additionalProperties: true
+    required: [socket, call_id, outcome]
+    properties:
+      socket: {type: string}
+      call_id: {type: string}
+      outcome: {$ref: "#/$defs/Outcome"}
+      answer: {$ref: "#/$defs/Answer"}
+      refusal: {$ref: "#/$defs/Refusal"}
+      why: {type: string}
+      provenance: {$ref: "#/$defs/Provenance"}
+      usage: {$ref: "#/$defs/Usage"}
+      cost: {$ref: "#/$defs/Cost"}
+      latency_ms: {type: integer, minimum: 0}
+      attempts: {type: integer, minimum: 0}
+  Outcome:
+    type: string
+    enum: [answered, refused, blind]
+  Answer:
+    type: object
+    additionalProperties: true
+    required: [content, stop]
+    properties:
+      content: {type: array, items: {$ref: "#/$defs/ContentBlock"}}
+      stop: {$ref: "#/$defs/Stop"}
+  Stop:
+    type: string
+    enum: [end, max_tokens, tool_use, refusal]
+  Refusal:
+    type: object
+    additionalProperties: true
+    required: [kind, why]
+    properties:
+      kind: {$ref: "#/$defs/RefusalKind"}
+      why: {type: string}
+      legal: {type: string}
+      provider_category: {type: string}
+  RefusalKind:
+    type: string
+    enum: [over_budget, egress, no_route, bad_request, bad_output, safety]
+  Provenance:
+    type: object
+    additionalProperties: true
+    properties:
+      provider: {$ref: "#/$defs/ProviderKind"}
+      model: {type: string}
+      adapter: {type: string}
+      route: {type: string}
+      cache: {type: string, enum: [miss, memo, provider_prefix]}
+      egress_used: {$ref: "#/$defs/Egress"}
+      shadow: {type: boolean}
+      depth_applied: {type: string, enum: [low, medium, high, max, ignored]}
+      fallback_from: {type: string}
+  ProviderKind:
+    type: string
+    enum: [bedrock, anthropic, openai, openai-compatible, ollama, vllm, inference-pool, local, socket, stub]
+  Usage:
+    type: object
+    additionalProperties: true
+    required: [input, output, cache_read, cache_creation]
+    properties:
+      input: {type: integer, minimum: 0}
+      output: {type: integer, minimum: 0}
+      cache_read: {type: integer, minimum: 0}
+      cache_creation: {type: integer, minimum: 0}
+      reported:
+        type: object
+        additionalProperties: true
+        properties:
+          cache_read: {type: boolean}
+          cache_creation: {type: boolean}
+  Cost:
+    type: object
+    additionalProperties: true
+    required: [micros, estimated]
+    properties:
+      micros: {type: integer, minimum: 0}
+      price_row: {type: string}
+      estimated: {type: boolean}
+  LedgerRow:
+    type: object
+    additionalProperties: true
+    required: [call_id, class, outcome, at]
+    properties:
+      call_id: {type: string}
+      class: {type: string}
+      grades: {type: array, items: {type: string}}
+      deprecated: {type: array, items: {type: string}}
+      outcome: {$ref: "#/$defs/Outcome"}
+      refusal: {$ref: "#/$defs/Refusal"}
+      usage: {$ref: "#/$defs/Usage"}
+      cost: {$ref: "#/$defs/Cost"}
+      provenance: {$ref: "#/$defs/Provenance"}
+      context: {type: array, items: {$ref: "#/$defs/ContextSlot"}}
+      shadow: {type: boolean}
+      partial: {type: boolean}
+      at: {type: integer}
+  ProviderRoute:
+    type: object
+    additionalProperties: false
+    required: [name, kind, model, egress]
+    properties:
+      name: {type: string}
+      kind: {$ref: "#/$defs/ProviderKind"}
+      model: {type: string}
+      grade: {type: string}
+      egress: {type: string, enum: [local, remote]}
+      price_row: {type: string}
+      conformance: {type: string}
+      test_only: {type: boolean}
+  ModelPresence:
+    type: object
+    additionalProperties: false
+    required: [enabled, probes, hosts]
+    properties:
+      enabled: {type: boolean}
+      probes: {$ref: "#/$defs/ProbeSettings"}
+      hosts: {type: array, items: {$ref: "#/$defs/HostPresence"}}
+      features:
+        type: object
+        additionalProperties: {$ref: "#/$defs/FeatureGate"}
+  ProbeSettings:
+    type: object
+    additionalProperties: false
+    required: [passive, active]
+    properties:
+      passive: {type: boolean}
+      active: {type: boolean}
+  HostPresence:
+    type: object
+    additionalProperties: false
+    required: [host, state]
+    properties:
+      host: {$ref: "#/$defs/ModelHost"}
+      state: {$ref: "#/$defs/PresenceState"}
+      via: {type: string, enum: [socket, direct]}
+      grades: {type: array, items: {type: string}}
+      models: {type: array, items: {type: string}}
+      source: {$ref: "#/$defs/PresenceSource"}
+      budget: {$ref: "#/$defs/PresenceBudget"}
+      reason: {type: string}
+  ModelHost:
+    type: string
+    enum: [socket, claude, claude-code-session, local]
+  PresenceState:
+    type: string
+    enum: ["off", absent, declared, reachable, unreachable, blind, over-budget]
+  PresenceSource:
+    type: object
+    additionalProperties: false
+    required: [kind, ref]
+    properties:
+      kind: {type: string, enum: [env, file, sops, config]}
+      ref: {type: string}
+  PresenceBudget:
+    type: object
+    additionalProperties: false
+    properties:
+      perDayMicros: {type: integer, minimum: 0}
+      spentTodayMicros: {type: [integer, "null"], minimum: 0}
+  FeatureGate:
+    type: object
+    additionalProperties: false
+    required: [needs]
+    properties:
+      needs:
+        oneOf:
+          - {type: string, enum: [none, any]}
+          - {type: array, minItems: 1, items: {type: string, minLength: 1}}
+      match: {type: string, enum: [all, any]}
+      trust: {type: string, enum: [declared, reachable]}
+      whenOff: {$ref: "#/$defs/GateValue"}
+      whenBlind: {$ref: "#/$defs/GateValue"}
+      closeWhen: {type: array, items: {$ref: "#/$defs/ModelHost"}}
+  GateValue:
+    type: string
+    enum: [open, closed]
+  PresenceConfig:
+    type: object
+    additionalProperties: false
+    properties:
+      enabled: {type: boolean, default: true}
+      probes: {$ref: "#/$defs/ProbeSettings"}
+      socket: {$ref: "#/$defs/SocketProbeConfig"}
+      claude: {$ref: "#/$defs/ClaudeProbeConfig"}
+      claudeCodeSession: {$ref: "#/$defs/SessionProbeConfig"}
+      features:
+        type: object
+        additionalProperties: {$ref: "#/$defs/FeatureGate"}
+  SocketProbeConfig:
+    type: object
+    additionalProperties: false
+    properties:
+      enabled: {type: boolean, default: true}
+      endpointEnv: {type: string}
+      routesFile: {type: string}
+  ClaudeProbeConfig:
+    type: object
+    additionalProperties: false
+    properties:
+      enabled: {type: boolean, default: true}
+      keyFile: {type: string}
+      keyRef: {type: string}
+      via: {type: string, enum: [socket, direct], default: socket}
+      models: {type: array, items: {type: string}}
+  SessionProbeConfig:
+    type: object
+    additionalProperties: false
+    properties:
+      enabled: {type: boolean, default: true}
+  RoutesFile:
+    type: object
+    additionalProperties: true
+    required: [routes]
+    properties:
+      routes:
+        oneOf:
+          - type: array
+            items:
+              type: object
+              additionalProperties: true
+              properties:
+                class: {type: string}
+                grades: {type: array, items: {type: string}}
+          - type: object
+            additionalProperties: {type: object}

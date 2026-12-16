@@ -141,6 +141,8 @@ gcp-native = ["dep:reqwest", "dep:tokio"]
 # k8s-client-free with only this feature on.
 kube-discovery = ["dep:kanchi"]
 
+model-presence = ["dep:kanchi"]
+
 # The REAL in-cluster Kubernetes Secret reader (KubeSecretReader) behind the
 # kanchi::ClusterEnv seam: a thin reqwest-blocking GET against the Secret API
 # (SA bearer token + projected CA cert), base64-decoding the value. This is the
@@ -281,6 +283,7 @@ jsonwebtoken = { version = "10.3", optional = true, default-features = false, fe
 notify = { version = "8.2", default-features = false, features = ["macos_fsevent"] }
 
 [dev-dependencies]
+blake3 = "1"
 tempfile = "3"
 serde_json = "1"
 # For SecretSource::{op, sops, akeyless, …} YAML deserialization tests
@@ -307,4 +310,5 @@ opt-level = 3
 opt-level = 3
 
 [patch.crates-io]
+kanchi = { git = "https://github.com/pleme-io/kanchi", rev = "0c6c259fc0cd1c045e6e337b80ccae76dfc9963c" }
 pleme-hotswap = { git = "https://github.com/pleme-io/pleme-hotswap-derive", rev = "5efe192c060303c956b0e88cbbf611d65bc6fdfe" }

@@ -1,0 +1,4 @@
+[render.rust-types]
+input = "contract/model-socket/model-socket.schema.yaml"
+out = "src/model_presence/zz_generated.rs"
+package = "model_presence"
